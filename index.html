@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZERO AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:20px;text-align:center;
+ color:#ff3030;font-size:28px;
+ font-weight:bold;letter-spacing:4px;
+}
+.status{text-align:center;color:#aaa;font-size:12px}
+.orb{
+ width:145px;height:145px;border-radius:50%;
+ margin:45px auto 25px;
+ background:radial-gradient(circle,#ff7777,#b00000,#260000);
+ box-shadow:0 0 35px red;
+ animation:pulse 2s infinite;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 65px #ff2020}
+}
+#messages{
+ height:35vh;overflow:auto;
+ padding:15px;
+}
+.msg{
+ background:#191919;border-left:3px solid red;
+ padding:12px;margin:10px 0;border-radius:8px;
+}
+.controls{
+ position:fixed;bottom:0;left:0;width:100%;
+ padding:15px;background:#111;
+}
+select,input,button{
+ padding:13px;border-radius:9px;
+ border:1px solid #444;background:#202020;
+ color:white;
+}
+.inputrow{display:flex;gap:7px;margin-top:10px}
+input{flex:1;min-width:0}
+button{background:#bd1010;border:0}
+</style>
+</head>
+<body>
+<header>ZERO AI</header>
+<div class="status">PERSONAL AI ASSISTANT</div>
+<div class="orb"></div>
+<div class="status" id="status">SYSTEM READY</div>
+<div id="messages">
+ <div class="msg">ZERO: Hello! I am ZERO. Talk to me!</div>
+</div>
+<div class="controls">
+ <select id="language">
+  <option value="en-US">English</option>
+  <option value="hi-IN">Hindi</option>
+  <option value="mr-IN">Marathi</option>
+ </select>
+ <select id="voice">
+  <option value="female">Female Voice</option>
+  <option value="male">Male Voice</option>
+ </select>
+ <div class="inputrow">
+  <input id="question" placeholder="Ask ZERO anything...">
+  <button onclick="sendMessage()">SEND</button>
+  <button onclick="listen()">🎤</button>
+ </div>
+ <button onclick="stopVoice()">STOP VOICE</button>
+</div>
+<script>
+function addMessage(who,text){
+ const box=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="msg";
+ div.textContent=who+": "+text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang=document.getElementById("language").value;
+ const voices=speechSynthesis.getVoices();
+ const wanted=document.getElementById("voice").value;
+ const match=voices.find(v=>
+  wanted==="female" ? /female|woman/i.test(v.name) :
+  /male|man/i.test(v.name)
+ );
+ if(match)msg.voice=match;
+ speechSynthesis.speak(msg);
+}
+function sendMessage(){
+ const input=document.getElementById("question");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage("YOU",text);
+ input.value="";
+ addMessage("ZERO","AI Brain abhi connect nahi hua hai. Next step mein connect karenge.");
+}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice recognition is not supported in this browser.");return;}
+ const rec=new SR();
+ rec.lang=document.getElementById("language").value;
+ rec.onresult=e=>{
+  document.getElementById("question").value=e.results[0][0].transcript;
+ };
+ rec.start();
+}
+function stopVoice(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+</script>
+</body>
+</html>
