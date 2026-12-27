@@ -25,4 +25,8 @@ app.post("/chat", async (req, res) => {
 
 app.get("/", (req, res) => res.send("ZERO AI ONLINE"));
 
-app.listen(process.env.PORT || 3000);
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("ZERO AI server running on port " + PORT);
+});
