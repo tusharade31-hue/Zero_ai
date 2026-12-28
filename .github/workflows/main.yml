@@ -1,1 +1,22 @@
 
+name: ZERO AI Workflow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check ZERO AI files
+        run: |
+          test -f index.html
+          test -f backend/server.js
+          echo "ZERO AI files found successfully"
+          
