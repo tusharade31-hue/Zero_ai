@@ -97,15 +97,44 @@ function speak(text){
  if(match)msg.voice=match;
  speechSynthesis.speak(msg);
 }
-function sendMessage(){
- const input=document.getElementById("question");
- const text=input.value.trim();
+async function sendMessage(){
+ const input = document.getElementById("question");
+ const text = input.value.trim();
+
  if(!text)return;
+
  addMessage("YOU",text);
- input.value="";
- addMessage("ZERO","AI Brain abhi connect nahi hua hai. Next step mein connect karenge.");
+ input.value = "";
+ document.getElementById("status").textContent = "ZERO IS THINKING...";
+
+ try {
+  const response = await fetch(
+   "https://zero-ai-w9yn.onrender.com/chat",
+   {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify({message:text})
+   }
+  );
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Server error");
+  }
+
+  addMessage("ZERO",data.reply);
+  speak(data.reply);
+  document.getElementById("status").textContent = "SYSTEM READY";
+
+ } catch(error) {
+  console.error(error);
+  addMessage("ZERO","Connection problem. Please try again.");
+  document.getElementById("status").textContent = "CONNECTION ERROR";
+ }
 }
-function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){alert("Voice recognition is not supported in this browser.");return;}
  const rec=new SR();
