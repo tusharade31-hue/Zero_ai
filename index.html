@@ -134,7 +134,8 @@ async function sendMessage(){
   addMessage("ZERO","Connection problem. Please try again.");
   document.getElementById("status").textContent = "CONNECTION ERROR";
  }
-}
+} 
+ function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){alert("Voice recognition is not supported in this browser.");return;}
  const rec=new SR();
